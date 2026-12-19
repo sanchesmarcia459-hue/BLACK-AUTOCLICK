@@ -1,4 +1,4 @@
-l
+
 name: Build BLACK AUTOCLICKER
 
 on:
@@ -36,7 +36,7 @@ jobs:
           test -f source/settings.gradle.kts
           test -f source/app/build.gradle.kts
 
-      - name: Configurar Java 17 no projeto
+      - name: Corrigir compatibilidade Kotlin
         run: |
           python3 - <<'PY'
           from pathlib import Path
@@ -45,26 +45,21 @@ jobs:
           p = Path("source/app/build.gradle.kts")
           s = p.read_text()
 
-          pattern = r'compileOptions\s*\{[^{}]*\}'
-          replacement = """compileOptions {
-                  sourceCompatibility = JavaVersion.VERSION_17
-                  targetCompatibility = JavaVersion.VERSION_17
-              }"""
+          s = re.sub(
+              r'jvmTarget\s*=\s*["\'][^"\']+["\']',
+              'jvmTarget = "1.8"',
+              s
+          )
 
-          if re.search(pattern, s, flags=re.S):
-              s = re.sub(pattern, replacement, s, count=1, flags=re.S)
-          else:
-              s, count = re.subn(
-                  r'android\s*\{',
-                  'android {\n              ' + replacement,
-                  s,
-                  count=1
-              )
-              if count != 1:
-                  raise SystemExit("Bloco android não encontrado")
+          s += """
+
+          tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {
+              kotlinOptions.jvmTarget = "1.8"
+          }
+          """
 
           p.write_text(s)
-          print(p.read_text())
+          print("Configuração Kotlin ajustada para 1.8")
           PY
 
       - name: Compilar APK
@@ -84,4 +79,3 @@ jobs:
           name: BLACK-AUTOCLICKER-APK
           path: ${{ steps.apk.outputs.path }}
           if-no-files-found: error
-          
