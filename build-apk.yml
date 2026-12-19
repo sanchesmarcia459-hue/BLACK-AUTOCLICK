@@ -1,0 +1,46 @@
+
+name: Build BLACK AUTOCLICKER
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Baixar projeto
+        uses: actions/checkout@v4
+
+      - name: Configurar Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Configurar Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Extrair projeto
+        run: |
+          unzip -q BLACK_AUTOCLICKER_MINECRAFT.zip -d source
+
+      - name: Compilar APK
+        run: |
+          SETTINGS=$(find source -name settings.gradle.kts -print -quit)
+          if [ -z "$SETTINGS" ]; then
+            echo "Projeto Gradle não encontrado"
+            exit 1
+          fi
+          PROJECT_DIR=$(dirname "$SETTINGS")
+          cd "$PROJECT_DIR"
+          gradle assembleDebug
+
+      - name: Disponibilizar APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: BLACK-AUTOCLICKER-APK
+          path: source/**/app/build/outputs/apk/debug/*.apk
+          
