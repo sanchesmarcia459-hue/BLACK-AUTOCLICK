@@ -1,4 +1,4 @@
-
+l
 name: Build BLACK AUTOCLICKER
 
 on:
@@ -36,19 +36,36 @@ jobs:
           test -f source/settings.gradle.kts
           test -f source/app/build.gradle.kts
 
-      - name: Ajustar Java e Kotlin para 17
+      - name: Configurar Java 17 no projeto
         run: |
-          cat >> source/app/build.gradle.kts <<'EOF'
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
 
-          tasks.withType<org.gradle.api.tasks.compile.JavaCompile>().configureEach {
-              sourceCompatibility = "17"
-              targetCompatibility = "17"
-          }
+          p = Path("source/app/build.gradle.kts")
+          s = p.read_text()
 
-          tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {
-              kotlinOptions.jvmTarget = "17"
-          }
-          EOF
+          pattern = r'compileOptions\s*\{[^{}]*\}'
+          replacement = """compileOptions {
+                  sourceCompatibility = JavaVersion.VERSION_17
+                  targetCompatibility = JavaVersion.VERSION_17
+              }"""
+
+          if re.search(pattern, s, flags=re.S):
+              s = re.sub(pattern, replacement, s, count=1, flags=re.S)
+          else:
+              s, count = re.subn(
+                  r'android\s*\{',
+                  'android {\n              ' + replacement,
+                  s,
+                  count=1
+              )
+              if count != 1:
+                  raise SystemExit("Bloco android não encontrado")
+
+          p.write_text(s)
+          print(p.read_text())
+          PY
 
       - name: Compilar APK
         working-directory: source
