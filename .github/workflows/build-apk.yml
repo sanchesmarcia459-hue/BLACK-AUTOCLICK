@@ -34,50 +34,21 @@ jobs:
         run: |
           unzip -q BLACK_AUTOCLICKER_MINECRAFT.zip -d source
           test -f source/settings.gradle.kts
+          test -f source/app/build.gradle.kts
 
-      - name: Corrigir compatibilidade Java e Kotlin
+      - name: Ajustar Java e Kotlin para 17
         run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          import re
+          cat >> source/app/build.gradle.kts <<'EOF'
 
-          p = Path("source/app/build.gradle.kts")
-          s = p.read_text()
+          tasks.withType<org.gradle.api.tasks.compile.JavaCompile>().configureEach {
+              sourceCompatibility = "17"
+              targetCompatibility = "17"
+          }
 
-          s = re.sub(
-              r"sourceCompatibility\s*=\s*JavaVersion\.VERSION_1_8",
-              "sourceCompatibility = JavaVersion.VERSION_17", s
-          )
-          s = re.sub(
-              r"targetCompatibility\s*=\s*JavaVersion\.VERSION_1_8",
-              "targetCompatibility = JavaVersion.VERSION_17", s
-          )
-          s = re.sub(
-              r'jvmTarget\s*=\s*["\']1\.8["\']',
-              'jvmTarget = "17"', s
-          )
-
-          if "compileOptions" not in s:
-              s = s.replace(
-                  "android {",
-                  """android {
-              compileOptions {
-                  sourceCompatibility = JavaVersion.VERSION_17
-                  targetCompatibility = JavaVersion.VERSION_17
-              }""", 1
-              )
-
-          if "kotlinOptions" not in s:
-              s = s.replace(
-                  "android {",
-                  """android {
-              kotlinOptions {
-                  jvmTarget = "17"
-              }""", 1
-              )
-
-          p.write_text(s)
-          PY
+          tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {
+              kotlinOptions.jvmTarget = "17"
+          }
+          EOF
 
       - name: Compilar APK
         working-directory: source
@@ -96,3 +67,4 @@ jobs:
           name: BLACK-AUTOCLICKER-APK
           path: ${{ steps.apk.outputs.path }}
           if-no-files-found: error
+          
