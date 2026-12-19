@@ -20,7 +20,7 @@ jobs:
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
 
       - name: Configurar Java 17
-        uses: actions/setup-java@0a12ed9d6a96ab950c8f026ed9f722fe0da7ef32
+        uses: actions/setup-java@c3aa9a281ef077ff712158aa56cbc8f14825bf34
         with:
           distribution: temurin
           java-version: '17'
