@@ -24,10 +24,9 @@ jobs:
           gradle-version: '8.9'
 
       - name: Extrair projeto
-        run: |
-          unzip -q BLACK_AUTOCLICKER_MINECRAFT.zip -d source
+        run: unzip -q BLACK_AUTOCLICKER_MINECRAFT.zip -d source
 
-      - name: Preparar compatibilidade Java 17
+      - name: Corrigir compatibilidade Java 17
         run: |
           cat > "$RUNNER_TEMP/force-java17.gradle" <<'EOF'
           gradle.projectsEvaluated {
